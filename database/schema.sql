@@ -43,6 +43,20 @@ CREATE TABLE IF NOT EXISTS alerts_sent (
     sent_at             TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 
+-- ── 5. PRICE SNAPSHOTS ────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS price_snapshots (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    symbol         TEXT    NOT NULL,
+    price          REAL,
+    previous_close REAL,
+    day_change_pct REAL,
+    week_52_high   REAL,
+    week_52_low    REAL,
+    market_cap     INTEGER,
+    volume         INTEGER,
+    fetched_at     TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
 -- ── INDEXES ───────────────────────────────────────────────────────────────
 CREATE INDEX IF NOT EXISTS idx_raw_events_symbol  ON raw_events(symbol);
 CREATE INDEX IF NOT EXISTS idx_classified_symbol  ON classified_events(symbol);
