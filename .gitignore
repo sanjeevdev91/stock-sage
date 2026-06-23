@@ -1,0 +1,22 @@
+# Secrets — most important
+.env
+
+# Generated files — not source code
+data/*.db
+*.db-shm
+*.db-wal
+
+# Python noise
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
