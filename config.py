@@ -13,9 +13,12 @@ TELEGRAM_TOKEN   = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
 # ── Scraper Behaviour ──────────────────────────────────
-POLL_INTERVAL_MINUTES = 20       # how often the scheduler fires
+POLL_INTERVAL_MINUTES = 30       # how often the scheduler fires
 NEWS_LOOKBACK_HOURS   = 4        # don't re-fetch news older than this
 
 # ── Classifier Thresholds ─────────────────────────────
-# An event must be HIGH impact to trigger a Telegram alert
-ALERT_IMPACT_THRESHOLD = "high"
+ALERT_IMPACT_THRESHOLD      = "high"
+ALERT_CONFIDENCE_THRESHOLD  = 0.80   # only alert if Groq confidence >= 80%
+
+# ── Price Movement Alerts ─────────────────────────────
+PRICE_ALERT_THRESHOLD_PCT = 3.0      # alert if stock moves >=3% in a day
