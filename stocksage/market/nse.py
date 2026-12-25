@@ -9,10 +9,12 @@ callers get [] / {} and the health record says why.
 
 from __future__ import annotations
 
+import json
 import logging
 import threading
 import time
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 import requests
 
@@ -123,15 +125,32 @@ def fii_dii() -> list[dict]:
 
 
 def trading_holidays() -> dict[date, str]:
-    """NSE equity-market trading holidays of the year: {date: name}."""
-    data = _client.get("/api/holiday-master", {"type": "trading"})
+    """NSE equity-market trading holidays, {date: name}, for this year and next (NSE publishes the next
+    year's list in December, so late-December reports already know January's holidays)."""
+    from stocksage.timeutil import ist_today
+    year = ist_today().year
     out: dict[date, str] = {}
-    for row in (data or {}).get("CM", []) if isinstance(data, dict) else []:
-        try:
-            out[datetime.strptime(row["tradingDate"], "%d-%b-%Y").date()] = str(row.get("description") or "").strip()
-        except (KeyError, ValueError):
-            continue
+    for params in ({"type": "trading"}, {"type": "trading", "year": str(year + 1)}):
+        data = _client.get("/api/holiday-master", params)
+        for row in (data or {}).get("CM", []) if isinstance(data, dict) else []:
+            try:
+                out[datetime.strptime(row["tradingDate"], "%d-%b-%Y").date()] = str(row.get("description") or "").strip()
+            except (KeyError, ValueError):
+                continue
     return out
+
+
+_BUNDLED = Path(__file__).with_name("nse_holidays.json")
+
+
+def bundled_holidays() -> dict[date, str]:
+    """The holiday list shipped with the code (nse_holidays.json), for hosts that NSE blocks."""
+    try:
+        rows = json.loads(_BUNDLED.read_text(encoding="utf-8")).get("holidays", {})
+        return {date.fromisoformat(d): n for d, n in rows.items()}
+    except (OSError, ValueError) as e:
+        log.warning("Bundled holiday list unreadable: %s", e)
+        return {}
 
 
 ARCHIVE_LISTS = {

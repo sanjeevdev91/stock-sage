@@ -402,3 +402,34 @@ def test_events_api_alert_status_and_alertable_view(report_db, clock):
     assert r["items"][0]["alert_status"] == "reported" and r["alert_rules"]["min_move"] == 3.0
     allr = c.get("/api/events", params={"view": "relevant", "days": 30, "symbol": "HOLA"}).json()
     assert {e["id"]: e["alert_status"] for e in allr["items"]} == {big: "reported", small: None}
+
+
+# ── Holidays when NSE can't be reached (cloud hosts) ─────────────────────
+
+def test_bundled_holidays_cover_a_host_that_nse_blocks(monkeypatch):
+    from stocksage.market import nse
+    bundled = nse.bundled_holidays()
+    assert bundled[date(2026, 12, 25)] == "Christmas" and date(2027, 1, 26) in bundled
+    db.execute("DELETE FROM settings WHERE key IN ('_internal.holidays', '_internal.holiday_names')")
+    try:
+        scheduler.load_holidays()                       # nothing saved: the shipped list is used
+        assert not timeutil.is_trading_day(date(2026, 12, 25))
+        assert timeutil.holiday_name(date(2026, 12, 25)) == "Christmas"
+        assert timeutil.is_trading_day(date(2026, 12, 24))
+    finally:
+        timeutil.set_holidays(set())
+
+
+def test_nse_holidays_are_fetched_for_this_year_and_next(monkeypatch):
+    from stocksage.market import nse
+    asked = []
+
+    def fake_get(path, params=None):
+        asked.append(dict(params or {}))
+        day = "25-Dec-2026" if "year" not in (params or {}) else "26-Jan-2027"
+        return {"CM": [{"tradingDate": day, "description": "X"}]}
+    monkeypatch.setattr(nse._client, "get", fake_get)
+    monkeypatch.setattr(timeutil, "ist_today", lambda: date(2026, 12, 25))
+    got = nse.trading_holidays()
+    assert set(got) == {date(2026, 12, 25), date(2027, 1, 26)}
+    assert asked[1].get("year") == "2027"

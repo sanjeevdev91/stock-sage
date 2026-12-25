@@ -315,7 +315,9 @@ def job_maintenance() -> dict:
     out = {}
     if symbol_master.is_stale():
         out["symbols"] = symbol_master.refresh_master()  # daily: new listings, renames, SME, ETFs
-    hol = nse.trading_holidays()
+    fetched = nse.trading_holidays()
+    out["holidays_from_nse"] = len(fetched)
+    hol = {**nse.bundled_holidays(), **fetched}  # NSE's live list wins; the bundled one covers a blocked NSE
     if hol:
         timeutil.set_holidays(hol)
         db.upsert("settings", {"key": "_internal.holidays", "value": db.dumps(sorted(d.isoformat() for d in hol))}, "key")
@@ -418,13 +420,17 @@ def reschedule_cycle() -> None:
 # ─────────────────────────────────────────────────────────────────────────────
 
 def load_holidays() -> None:
-    """Use the NSE holiday list saved by the last calendar refresh (also in website-only mode)."""
+    """NSE holidays: the list saved by the last calendar refresh, merged with the one shipped with the code
+    (so a host that NSE blocks still knows them). Also used in website-only mode."""
+    from datetime import date
     saved = db.loads((db.one("SELECT value FROM settings WHERE key='_internal.holidays'") or {}).get("value"), [])
     names = db.loads((db.one("SELECT value FROM settings WHERE key='_internal.holiday_names'") or {}).get("value"), {})
-    if saved:
-        from datetime import date
-        timeutil.set_holidays({date.fromisoformat(d) for d in saved},
-                              {date.fromisoformat(d): n for d, n in (names or {}).items()})
+    hol = nse.bundled_holidays()
+    for d in saved or []:
+        hol.setdefault(date.fromisoformat(d), "")
+    hol.update({date.fromisoformat(d): n for d, n in (names or {}).items() if n})
+    if hol:
+        timeutil.set_holidays(hol)
 
 
 def start() -> BackgroundScheduler:
