@@ -29,3 +29,5 @@ services:
         sync: false
       - key: DASHBOARD_USERNAME
         value: admin
+      - key: NSE_FETCH         # NSE blocks Render: the nse-feed GitHub Action brings NSE data in
+        value: "false"

@@ -433,3 +433,57 @@ def test_nse_holidays_are_fetched_for_this_year_and_next(monkeypatch):
     got = nse.trading_holidays()
     assert set(got) == {date(2026, 12, 25), date(2027, 1, 26)}
     assert asked[1].get("year") == "2027"
+
+
+# ── A cloud host that NSE blocks (NSE_FETCH=false) and the nse_feed job ──
+
+def _nse_off(monkeypatch):
+    import dataclasses
+    from stocksage import config as cfg
+    from stocksage.market import nse
+    off = dataclasses.replace(cfg.config, nse_fetch=False)
+    for mod in (cfg, nse, scheduler):
+        monkeypatch.setattr(mod, "config", off)
+    return nse
+
+
+def test_nse_calls_stop_on_a_host_nse_blocks(monkeypatch):
+    nse = _nse_off(monkeypatch)
+    monkeypatch.setattr(nse.requests, "get", lambda *a, **k: (_ for _ in ()).throw(AssertionError("network call")))
+    assert nse._client.get("/api/holiday-master", {"type": "trading"}) is None
+    assert nse.archive_csv("equity") is None
+    assert nse.archive_file("https://nsearchives.nseindia.com/x.zip") is None
+    assert "nse_feed" in nse.health()["last_error"]
+
+
+def test_the_cloud_skips_nse_jobs_but_keeps_its_own(monkeypatch):
+    _nse_off(monkeypatch)
+    for job in ("insider", "deals", "fii_dii"):
+        assert scheduler.run_job(job)["status"] == "skipped"
+    monkeypatch.setattr(scheduler.watchlist, "symbols", lambda: ["TCS"])
+    monkeypatch.setattr(scheduler, "_quiet_fetch", lambda job: None)
+    assert scheduler.run_job("filings")["status"] == "skipped"   # no BSE-only stock: nothing to do here
+    monkeypatch.setattr(scheduler.timeutil, "is_trading_day", lambda d=None: True)
+    monkeypatch.setattr(scheduler.ipo_advisor, "refresh_gmp", lambda: 0)
+    monkeypatch.setattr(scheduler.ipo_advisor, "alert_closing", lambda: {"sent": 0})
+    monkeypatch.setattr(scheduler.ipo_listing, "refresh", lambda force=False: (_ for _ in ()).throw(AssertionError))
+    res = scheduler.run_job("ipos")
+    assert res["status"] == "ok" and res["summary"]["gmp"] == 0      # GMP and the last-day alert still run
+    assert scheduler.run_job("nse_feed")["status"] == "skipped"
+
+
+def test_nse_feed_runs_every_step_and_survives_one_failing(monkeypatch):
+    monkeypatch.setattr(scheduler.watchlist, "symbols", lambda: ["TCS", "500001"])
+    monkeypatch.setattr(scheduler.symbol_master, "exchange", lambda s: "BSE" if s.isdigit() else "NSE")
+    seen = {}
+    monkeypatch.setattr(scheduler.pipeline, "ingest_filings", lambda syms, days=2: seen.setdefault("filings", syms) and {"new": 1})
+    monkeypatch.setattr(scheduler.pipeline, "ingest_insider", lambda: {"new": 0})
+    monkeypatch.setattr(scheduler.pipeline, "ingest_deals", lambda backfill_from=None: {"new": 2})
+    monkeypatch.setattr(scheduler.nse_feeds, "ingest_fii_dii", lambda: (_ for _ in ()).throw(RuntimeError("NSE down")))
+    monkeypatch.setattr(scheduler.ipo_listing, "refresh", lambda force=False: {"ipos": 3})
+    monkeypatch.setattr(scheduler, "_read_offer_documents", lambda: {"read": 0})
+    monkeypatch.setattr(scheduler, "_nse_calendar", lambda: {"holidays": 38})
+    res = scheduler.run_job("nse_feed")
+    assert res["status"] == "ok"
+    assert seen["filings"] == ["TCS"]                                 # BSE-only stocks are left to the website
+    assert res["summary"]["deals"] == {"new": 2} and "error" in res["summary"]["fii_dii"]

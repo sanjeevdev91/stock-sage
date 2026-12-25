@@ -18,6 +18,7 @@ from pathlib import Path
 
 import requests
 
+from stocksage.config import config
 from stocksage.timeutil import iso
 
 log = logging.getLogger(__name__)
@@ -49,6 +50,9 @@ class NSEClient:
         self._session, self._warmed_at = s, time.time()
 
     def get(self, path: str, params: dict | None = None):
+        if not config.nse_fetch:  # this host is blocked by NSE: the nse_feed job brings the data in
+            self.health.update(ok=None, last_error=OFF_NOTE)
+            return None
         with self._lock:
             for attempt in range(3):
                 try:
@@ -74,6 +78,7 @@ class NSEClient:
             return None
 
 
+OFF_NOTE = "not fetched on this host (NSE_FETCH=false): the nse_feed job on GitHub Actions brings NSE data in"
 _client = NSEClient()
 
 
@@ -164,6 +169,8 @@ ARCHIVE_LISTS = {
 
 def archive_csv(kind: str) -> str | None:
     """One of NSE's public CSV lists (see ARCHIVE_LISTS) as text, or None."""
+    if not config.nse_fetch:
+        return None
     try:
         resp = requests.get(ARCHIVE_LISTS[kind], headers=HEADERS, timeout=30)
         resp.raise_for_status()
@@ -212,6 +219,8 @@ def archive_file(url: str, max_bytes: int = 60 * 1024 * 1024) -> bytes | None:
     """Download one file from NSE's document archive (e.g. an IPO's offer document zip), in memory."""
     if not url.startswith(ARCHIVE_HOSTS):
         raise ValueError("Not an NSE archive link")
+    if not config.nse_fetch:
+        return None
     try:
         with requests.get(url, headers=HEADERS, timeout=60, stream=True) as resp:
             resp.raise_for_status()

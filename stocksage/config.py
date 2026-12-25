@@ -75,6 +75,9 @@ class Config:
     dashboard_username: str = field(default_factory=lambda: _env("DASHBOARD_USERNAME", "admin"))
     dashboard_password: str = field(default_factory=lambda: _env("DASHBOARD_PASSWORD"))
     run_scheduler: bool = field(default_factory=lambda: _env_bool("RUN_SCHEDULER", True))
+    # NSE refuses many cloud servers (Render included). NSE_FETCH=false makes this host skip NSE calls;
+    # the nse_feed job, run where NSE answers (.github/workflows/nse-feed.yml), fills the shared database.
+    nse_fetch: bool = field(default_factory=lambda: _env_bool("NSE_FETCH", True))
 
     @property
     def ephemeral_disk(self) -> bool:

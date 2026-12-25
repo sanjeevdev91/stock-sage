@@ -39,10 +39,11 @@ from datetime import datetime, time as dtime, timedelta
 from apscheduler.schedulers.background import BackgroundScheduler
 
 from stocksage import db, retention, settings, timeutil
+from stocksage.config import config
 from stocksage.alerts import dispatcher, movers
 from stocksage.events import pipeline, store
 from stocksage.events.sources import nse_feeds
-from stocksage.ipo import advisor as ipo_advisor, listing as ipo_listing
+from stocksage.ipo import advisor as ipo_advisor, listing as ipo_listing, prospectus
 from stocksage.market import nse, prices, symbols as symbol_master
 from stocksage.timeutil import IST, ago, iso, ist_today, market_phase, now_ist, now_utc, parse_iso
 from stocksage.watchlist import service as watchlist, stocks
@@ -128,17 +129,32 @@ def job_news() -> dict:
     return pipeline.ingest_news(window=f"{days}d")
 
 
+NSE_ELSEWHERE = "NSE data comes from the nse_feed job (NSE_FETCH=false on this host)"
+
+
+def _nse_here() -> None:
+    if not config.nse_fetch:
+        raise Skip(NSE_ELSEWHERE)
+
+
 def job_filings() -> dict:
     _quiet_fetch("filings")
+    if not config.nse_fetch:  # only the BSE-only stocks here; NSE filings arrive through nse_feed
+        bse_only = [s for s in watchlist.symbols() if symbol_master.exchange(s) == "BSE"]
+        if not bse_only:
+            raise Skip(NSE_ELSEWHERE)
+        return pipeline.ingest_filings(bse_only, days=_window_days("filings", 2))
     return pipeline.ingest_filings(days=_window_days("filings", 2))
 
 
 def job_insider() -> dict:
+    _nse_here()
     _quiet_fetch("insider")
     return pipeline.ingest_insider()
 
 
 def job_deals() -> dict:
+    _nse_here()
     if _holiday() and not _missed("deals", _last_slot(17, 45)):
         raise Skip("not a trading day")  # (a trading day's deals missed while the PC was off are still fetched)
     # Off for more than a day (PC shut down)? Also fetch the deals of the days missed.
@@ -150,6 +166,7 @@ def job_deals() -> dict:
 
 
 def job_fii_dii() -> dict:
+    _nse_here()
     latest = db.scalar("SELECT MAX(date) FROM market_flows")
     expected = expected_flow_date()
     if _holiday() and latest and expected and latest >= expected:
@@ -296,7 +313,7 @@ def job_ipos() -> dict:
     """NSE IPO list and live subscription; on an IPO's last day, the verdict on Telegram."""
     if not timeutil.is_trading_day():
         raise Skip("not a trading day")
-    out = ipo_listing.refresh(force=True)
+    out = ipo_listing.refresh(force=True) if config.nse_fetch else {"list": NSE_ELSEWHERE}
     out["gmp"] = ipo_advisor.refresh_gmp()   # grey-market premium of the IPOs not listed yet (every 3 hours)
     out["alerts"] = ipo_advisor.alert_closing()
     return out
@@ -311,7 +328,8 @@ def job_profiles() -> dict:
     return {"enriched": len(rows)}
 
 
-def job_maintenance() -> dict:
+def _nse_calendar() -> dict:
+    """The stock list (when a day old) and NSE's holiday list, saved in the database."""
     out = {}
     if symbol_master.is_stale():
         out["symbols"] = symbol_master.refresh_master()  # daily: new listings, renames, SME, ETFs
@@ -324,6 +342,68 @@ def job_maintenance() -> dict:
         db.upsert("settings", {"key": "_internal.holiday_names",
                                "value": db.dumps({d.isoformat(): n for d, n in hol.items() if n})}, "key")
         out["holidays"] = len(hol)
+    return out
+
+
+def _read_offer_documents(limit: int = 2) -> dict:
+    """Read the offer document (RHP) of IPOs not listed yet, so the verdict can use it on a host NSE blocks."""
+    done = []
+    for row in db.query("SELECT * FROM ipos WHERE listing_date IS NULL ORDER BY start_date DESC"):
+        if len(done) >= limit:
+            break
+        url = (db.loads(row.get("details"), {}) or {}).get("rhp_url")
+        if not url or (db.loads(row.get("prospectus"), {}) or {}).get("sections"):
+            continue
+        pros = prospectus.read(url)
+        if pros.get("sections"):
+            db.execute("UPDATE ipos SET prospectus = ? WHERE symbol = ?", (db.dumps(pros), row["symbol"]))
+            done.append(row["symbol"])
+    return {"read": len(done)}
+
+
+def job_nse_feed() -> dict:
+    """
+    Everything that needs NSE, for a cloud copy that NSE blocks (NSE_FETCH=false there). Run it hourly
+    where NSE answers, against the same database: .github/workflows/nse-feed.yml does that on GitHub's
+    servers. Filings, insider trades, deals, FII/DII, the IPO list and offer documents, the stock list and
+    holidays land in the database; the website's own monitor round then has the AI judge them and alerts.
+    """
+    if not config.nse_fetch:
+        raise Skip("NSE_FETCH=false on this host")
+    last = parse_iso(_last_ok("nse_feed"))
+    backfill = None
+    if last and last < now_utc() - timedelta(hours=30):  # the feed was off for a while: fetch the missed deals
+        backfill = max(last.astimezone(IST).date(), ist_today() - timedelta(days=14))
+    nse_listed = [s for s in watchlist.symbols() if symbol_master.exchange(s) != "BSE"]
+    steps = {
+        "filings": lambda: pipeline.ingest_filings(nse_listed, days=_window_days("nse_feed", 2)),
+        "insider": pipeline.ingest_insider,
+        "deals": lambda: pipeline.ingest_deals(backfill_from=backfill),
+        "fii_dii": lambda: {"rows": nse_feeds.ingest_fii_dii()},
+        "ipos": lambda: ipo_listing.refresh(force=True),
+        "offer_documents": _read_offer_documents,
+        "calendar": _nse_calendar,
+    }
+    out, failed = {}, []
+    for name, fn in steps.items():
+        try:
+            out[name] = fn()
+        except Exception as e:  # one source failing must not stop the others
+            log.warning("nse_feed %s failed: %s", name, e)
+            out[name] = {"error": f"{type(e).__name__}: {e}"[:200]}
+            failed.append(name)
+    if len(failed) == len(steps):
+        raise RuntimeError("every NSE step failed: " + "; ".join(out[n]["error"] for n in failed))
+    return out
+
+
+def job_maintenance() -> dict:
+    out = {}
+    if config.nse_fetch:
+        out.update(_nse_calendar())
+    else:
+        load_holidays()  # the nse_feed job saves NSE's holiday list in the database
+        out["holidays"] = NSE_ELSEWHERE
     out["trimmed"] = retention.trim()
     out["forgotten_hashes"] = store.forget_old_hashes()
     out["compact"] = retention.compact()
@@ -346,6 +426,7 @@ JOBS = {
     "ipos": (job_ipos, "IPOs"),
     "profiles": (job_profiles, "Stock profiles"),
     "maintenance": (job_maintenance, "Maintenance"),
+    "nse_feed": (job_nse_feed, "NSE data feed (for hosts NSE blocks)"),
 }
 
 
