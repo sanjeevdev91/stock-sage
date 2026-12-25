@@ -1,0 +1,11 @@
+# Store and check out text files with LF endings on every OS, so the shell
+# scripts, Dockerfile and systemd unit work on Linux servers.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.png binary
+*.ico binary
+*.db  binary
+*.pdf binary
+*.xlsx binary

@@ -1,0 +1,32 @@
+name: tests
+
+# Runs the test suite and a lint check on every push and pull request.
+# Tests are offline: no API keys, no Telegram, no market data calls.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install
+        run: pip install -r requirements.txt pyflakes
+
+      - name: Lint
+        run: python -m pyflakes stocksage tests
+
+      - name: Test
+        run: python -m pytest -q tests

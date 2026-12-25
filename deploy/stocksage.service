@@ -1,0 +1,31 @@
+# systemd unit: keeps Stock Sage running 24x7 and restarts it if it crashes
+# or the server reboots. deploy/setup-ubuntu.sh installs it; by hand:
+#   sudo cp deploy/stocksage.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now stocksage
+# Logs:  journalctl -u stocksage -f   (also /opt/stocksage/data/stocksage.log)
+
+[Unit]
+Description=Stock Sage (website, 24x7 stock monitor, Telegram alerts)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=stocksage
+Group=stocksage
+WorkingDirectory=/opt/stocksage
+Environment=PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8 TZ=Asia/Kolkata
+ExecStart=/opt/stocksage/venv/bin/python -m stocksage
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+
+# Hardening: the app can write only to its data folder.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/stocksage/data
+
+[Install]
+WantedBy=multi-user.target

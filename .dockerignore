@@ -1,0 +1,14 @@
+# Only requirements.txt, stocksage/ and web/ are copied into the image.
+.env
+.env.*
+!.env.example
+.git
+.github
+venv
+.venv
+data
+tests
+deploy
+**/__pycache__
+**/*.pyc
+.pytest_cache

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Stock Sage</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Cpath d='M7 21l6-6 4 4 8-8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/app.css">
+  <script>
+    // Apply the theme before first paint (no flash).
+    (function () {
+      var pref = localStorage.getItem("ss-theme") || "system";
+      var dark = pref === "dark" || (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    })();
+    // If the app script itself fails, say so instead of showing a blank page.
+    window.addEventListener("error", function (e) {
+      var v = document.getElementById("view");
+      if (v && !v.childElementCount) {
+        v.textContent = "Stock Sage failed to start: " + (e.message || "script error") +
+          (e.filename ? " (" + e.filename.split("/").slice(-2).join("/") + ":" + e.lineno + ")" : "");
+      }
+    });
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#/">
+        <span class="brand-mark" id="brand-mark"></span>
+        <span><span class="brand-name">Stock Sage</span><small>NSE monitor &amp; analyst</small></span>
+      </a>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-foot" id="sys-foot"></div>
+    </aside>
+    <div class="drawer-bg" id="drawer-bg"></div>
+    <div class="main">
+      <header class="topbar" id="topbar">
+        <a class="topbar-brand" href="#/" aria-label="Stock Sage home"><span class="brand-mark" id="brand-mark-sm"></span></a>
+        <div class="market-strip" id="market-strip"></div>
+        <div class="topbar-right">
+          <div id="global-search"></div>
+          <button class="icon-btn search-btn" id="search-btn" aria-label="Search stocks"></button>
+          <button class="icon-btn" id="theme-btn" aria-label="Toggle theme"></button>
+        </div>
+      </header>
+      <main class="view" id="view" tabindex="-1"></main>
+    </div>
+  </div>
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Quick navigation"></nav>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="/vendor/chart.umd.min.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

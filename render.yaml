@@ -1,0 +1,31 @@
+# Render Blueprint: one free web service that builds the Dockerfile and runs
+# Stock Sage (website + monitor + Telegram bot). Data lives in a free Neon
+# Postgres database, because Render's free disk is wiped on every restart.
+#
+# Render dashboard → New → Blueprint → pick this repository.
+# Step-by-step guide: deploy/DEPLOY.md (Option A).
+
+services:
+  - type: web
+    name: stock-sage
+    runtime: docker
+    plan: free
+    region: singapore          # closest Render region to India
+    healthCheckPath: /api/health
+    autoDeploy: true           # every git push redeploys
+    envVars:
+      # Render asks for the values marked sync: false when you create the Blueprint.
+      - key: DATABASE_URL      # Neon connection string (required here)
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: DASHBOARD_PASSWORD  # the site is public: set a strong password
+        sync: false
+      - key: DASHBOARD_USERNAME
+        value: admin

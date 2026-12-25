@@ -1,0 +1,253 @@
+{
+  "BEL": {
+    "name": "Bharat Electronics Limited (BEL)",
+    "sector": "Defence & Aerospace (PSU)",
+    "aliases": [
+      "Bharat Electronics",
+      "BEL"
+    ],
+    "news_query": "\"Bharat Electronics\"",
+    "profile": {
+      "business": "India's primary defence electronics PSU. Makes radar systems, sonar, electronic warfare equipment, communication systems for Army/Navy/Air Force.",
+      "bullish_triggers": [
+        "Large defence order wins from Ministry of Defence (MoD) — especially orders >₹500 crore",
+        "New MoD procurement policy favouring Make-in-India / indigenisation",
+        "Budget allocation increase for defence capital expenditure",
+        "Export order wins (Israel, Southeast Asia — BEL is expanding exports)",
+        "Technology transfer agreements with global defence OEMs",
+        "Strong quarterly results: order book growth, revenue guidance raise",
+        "Clearance of strategic defence systems (AESA radar, EW suites)"
+      ],
+      "bearish_triggers": [
+        "MoD order cancellation or deferral of major programme",
+        "Import licence granted for equipment BEL was expected to supply indigenously",
+        "Margin pressure from raw material costs or manpower costs",
+        "Slower-than-expected execution of existing order book",
+        "Geopolitical de-escalation reducing defence budget urgency"
+      ],
+      "key_metric": "Order book size and order inflow — BEL is an order-book driven business. Order wins >₹1000 crore are high-impact.",
+      "ignore": "Generic 'defence sector' news not mentioning BEL directly. Share price articles. Broker targets without new triggers."
+    }
+  },
+  "HAL": {
+    "name": "Hindustan Aeronautics Limited (HAL)",
+    "sector": "Defence Aerospace — Aircraft Manufacturing (PSU)",
+    "aliases": [
+      "Hindustan Aeronautics",
+      "HAL"
+    ],
+    "news_query": "\"Hindustan Aeronautics\" OR \"HAL\" defence",
+    "profile": {
+      "business": "India's sole military aircraft manufacturer and MRO provider. Makes Tejas LCA, Dhruv ALH helicopters, Su-30 MKI under licence, HTT-40 trainer.",
+      "bullish_triggers": [
+        "Tejas Mk1A order expansion or delivery milestone",
+        "New aircraft order from IAF, Navy, or export customers",
+        "MoD clearing helicopter programmes (IMRH, LUH) for production",
+        "HAL getting MRO contract for existing fleet (recurring revenue)",
+        "Defence export policy changes enabling HAL to export aircraft",
+        "Budget allocation for aviation segment of defence capex",
+        "Aero India show order announcements"
+      ],
+      "bearish_triggers": [
+        "Tejas programme delays or quality issues reported by IAF",
+        "IAF importing foreign aircraft instead of ordering from HAL",
+        "Engine supply disruption (HAL depends on GE/Kaveri for Tejas engines)",
+        "Delivery delays causing revenue recognition to slip quarters",
+        "Government audit findings or CAG report on HAL inefficiencies"
+      ],
+      "key_metric": "Delivery schedule adherence and order book. HAL has a ₹90,000+ crore order book — news affecting delivery timelines is high-impact.",
+      "ignore": "General aviation news. Airport infrastructure. Civil aviation ministry news unrelated to HAL contracts."
+    }
+  },
+  "ICICIBANK": {
+    "name": "ICICI Bank",
+    "sector": "Private Sector Banking",
+    "aliases": [
+      "ICICI Bank"
+    ],
+    "news_query": "\"ICICI Bank\"",
+    "profile": {
+      "business": "India's second-largest private bank by assets. Strong retail banking, home loans, credit cards, SME lending. Known for digital banking platform iMobile.",
+      "bullish_triggers": [
+        "Quarterly results: NII growth >15% YoY, NIM expansion, low slippages",
+        "Asset quality improvement — GNPA/NNPA ratio declining",
+        "RBI rate cut cycle beginning — boosts NIM and loan demand",
+        "Strong loan book growth, especially retail/home loans",
+        "Credit card market share gains or digital banking milestone",
+        "Subsidiary performance: ICICI Prudential, ICICI Securities doing well",
+        "RBI removing any existing restrictions or granting new licences"
+      ],
+      "bearish_triggers": [
+        "NPA spike — especially in unsecured retail or SME segment",
+        "RBI regulatory action, penalty, or compliance notice",
+        "NIM compression from rising deposit costs",
+        "Management change — CEO/MD departure or governance concerns",
+        "Loan growth slowdown in key segments",
+        "RBI rate hike cycle — compresses NIMs short-term",
+        "Macro stress: rising unemployment affecting retail loan repayments"
+      ],
+      "key_metric": "NIM (Net Interest Margin), GNPA%, credit cost, and loan growth. Any quarterly metric outside ±1% of estimates is high-impact.",
+      "ignore": "General banking sector commentary not specific to ICICI. HDFC Bank/SBI news. Generic RBI policy unless it disproportionately affects private banks."
+    }
+  },
+  "ITC": {
+    "name": "ITC Limited",
+    "sector": "FMCG / Conglomerate (Cigarettes, Hotels, Agri, Paper)",
+    "aliases": [
+      "ITC Ltd",
+      "ITC Limited",
+      "ITC"
+    ],
+    "news_query": "\"ITC Ltd\" OR \"ITC shares\" OR \"ITC Q\"",
+    "profile": {
+      "business": "Diversified conglomerate. Cigarettes (~40% of revenue, ~85% of profit), FMCG brands (Aashirvaad, Sunfeast, Bingo, Fiama), Hotels, Agribusiness, Paperboards.",
+      "bullish_triggers": [
+        "Budget: no cigarette excise duty hike (market relief rally typical)",
+        "Strong cigarette volume growth in quarterly results",
+        "FMCG segment turning profitable or margin expansion",
+        "Hotels business recovery — occupancy and RevPAR improvement",
+        "ITC Hotels demerger progress — unlocks value for shareholders",
+        "Dividend announcement above expectations",
+        "Rural consumption recovery boosting Agri and FMCG segments"
+      ],
+      "bearish_triggers": [
+        "Budget: cigarette excise duty hike — directly compresses margins",
+        "Graphic health warning regulation tightening",
+        "GST council increasing tobacco/cigarette tax",
+        "FMCG competitive pressure from HUL/Nestle eroding market share",
+        "Legal challenges to cigarette business",
+        "Agri business commodity price volatility hurting margins"
+      ],
+      "key_metric": "Cigarette volume and realisations are the single most important metric. FMCG margin trajectory is the second. Budget day is the highest-risk single day for ITC.",
+      "ignore": "Generic FMCG sector news. Hotel industry occupancy data not linked to ITC specifically. Share price commentary."
+    }
+  },
+  "JSWENERGY": {
+    "name": "JSW Energy",
+    "sector": "Renewable & Thermal Power Generation",
+    "aliases": [
+      "JSW Energy"
+    ],
+    "news_query": "\"JSW Energy\"",
+    "profile": {
+      "business": "Power generation company under JSW Group. Mix of thermal (coal) and growing renewable capacity (solar, wind, hydro). Target: 20 GW renewable by 2030.",
+      "bullish_triggers": [
+        "New renewable energy capacity wins (solar/wind project awards)",
+        "Long-term PPA (Power Purchase Agreement) signing with DISCOMS or C&I clients",
+        "Government renewable energy tender wins",
+        "Capacity addition milestones and commissioning news",
+        "Green hydrogen or energy storage project announcements",
+        "Favourable tariff orders from CERC/SERC",
+        "Strong PLF (Plant Load Factor) and generation numbers",
+        "JSW Group capex plans benefiting group power demand"
+      ],
+      "bearish_triggers": [
+        "Coal price spike increasing thermal generation costs",
+        "Renewable project delays due to land/grid connectivity issues",
+        "DISCOM payment delays or receivables building up",
+        "Tariff disputes or renegotiation attempts by state utilities",
+        "Curtailment of renewable power by grid operators",
+        "Interest rate environment hurting capital-intensive expansion"
+      ],
+      "key_metric": "GW capacity addition pipeline and PPA wins. JSW Energy is in heavy investment phase — project wins and commissioning news are high-impact.",
+      "ignore": "Generic power sector news. Oil/gas prices (irrelevant to JSW Energy's generation mix). Unrelated JSW Group (Steel/Cement) news."
+    }
+  },
+  "LT": {
+    "name": "Larsen & Toubro (L&T)",
+    "sector": "Engineering, Construction & Technology Conglomerate",
+    "aliases": [
+      "Larsen & Toubro",
+      "Larsen and Toubro",
+      "L&T"
+    ],
+    "news_query": "\"Larsen & Toubro\" OR \"L&T\"",
+    "profile": {
+      "business": "India's largest engineering and construction company. Segments: Infrastructure, Energy (hydrocarbon + green), Hi-Tech Manufacturing (defence, aerospace, nuclear), IT&TS (LTIMindtree), Financial Services.",
+      "bullish_triggers": [
+        "Large order wins — especially infrastructure, defence, or energy orders >₹5000 crore",
+        "Quarterly order inflow beat — L&T guides for order inflow growth each year",
+        "Government capex push: roads, railways, metro, defence — L&T is prime beneficiary",
+        "Middle East order wins (L&T has large GCC presence)",
+        "Nuclear power programme expansion — L&T makes reactor equipment",
+        "Data centre/semiconductor fab construction orders (new high-growth segment)",
+        "LTIMindtree strong deal wins boosting IT segment"
+      ],
+      "bearish_triggers": [
+        "Order win miss vs guidance — signals demand slowdown",
+        "Margin pressure in execution phase (commodity costs, labour)",
+        "Government infrastructure spending slowdown or budget cuts",
+        "Working capital stress from slow government payments",
+        "Geopolitical issues affecting Middle East business",
+        "LTIMindtree revenue or deal flow disappointment"
+      ],
+      "key_metric": "Order inflow is the single most important metric for L&T. Quarterly order wins vs guidance. An order book >3x revenue is L&T's safety net.",
+      "ignore": "Larsen & Toubro Infotech (LTI) news unless it directly affects consolidated L&T. Small orders <₹500 crore. Generic construction sector."
+    }
+  },
+  "M&M": {
+    "name": "Mahindra & Mahindra (M&M)",
+    "sector": "Automobile — SUVs, Tractors, Electric Vehicles",
+    "aliases": [
+      "Mahindra & Mahindra",
+      "Mahindra and Mahindra",
+      "M&M",
+      "Mahindra"
+    ],
+    "news_query": "\"Mahindra & Mahindra\" OR \"M&M\"",
+    "profile": {
+      "business": "India's leading SUV manufacturer and tractor market leader. Key products: Scorpio, Thar, XUV700, XUV3XO, BE 6, XEV 9e (EVs). Tractor segment is #1 in India by volume.",
+      "bullish_triggers": [
+        "Strong monthly auto sales numbers — especially SUV segment",
+        "New model launch or booking opening (Thar, XUV series have high demand)",
+        "EV launch milestone or booking numbers for BE 6 / XEV 9e",
+        "Tractor industry volume recovery (linked to rural economy/monsoon)",
+        "Good monsoon forecast — directly boosts tractor demand and rural sentiment",
+        "Export order wins for SUVs or tractors",
+        "Farm loan waiver or MSP hike — boosts rural purchasing power for tractors",
+        "M&M group subsidiary value unlocking (Tech Mahindra, Mahindra Finance)"
+      ],
+      "bearish_triggers": [
+        "Monthly sales miss — especially if market share loss to Tata/Hyundai in SUVs",
+        "Poor monsoon forecast — directly hurts tractor segment",
+        "EV adoption slower than expected or competition from Tata EV",
+        "Input cost inflation (steel, semiconductors) compressing margins",
+        "Waiting period reduction suggesting demand normalisation",
+        "Rural distress — farm income pressure hurting tractor replacement cycle"
+      ],
+      "key_metric": "Monthly retail sales data (released around 1st of every month) and tractor volumes. Monsoon forecast is a macro trigger unique to M&M.",
+      "ignore": "Two-wheeler market news (not M&M's segment). Generic auto sector commentary. Commercial vehicle data (CV is not M&M's focus)."
+    }
+  },
+  "NTPC": {
+    "name": "NTPC Limited",
+    "sector": "Power Generation — Thermal & Renewable (Maharatna PSU)",
+    "aliases": [
+      "NTPC"
+    ],
+    "news_query": "\"NTPC\"",
+    "profile": {
+      "business": "India's largest power generator. ~70 GW installed capacity. Primarily coal-based thermal (legacy) but aggressively adding renewables via NTPC Renewable Energy Ltd (NREL). Target: 60 GW renewable by 2032.",
+      "bullish_triggers": [
+        "New renewable capacity commissioning or tendering milestone",
+        "Government tariff revision or fuel cost pass-through approval",
+        "Coal availability improvement (linkage coal supply from Coal India)",
+        "Strong Plant Availability Factor (PAF) and generation numbers",
+        "NREL IPO or value unlocking of renewable subsidiary",
+        "Budget: increased allocation for power sector / green energy",
+        "PPA signing for new capacity with state utilities",
+        "Dividend announcement — NTPC is a dividend yield stock"
+      ],
+      "bearish_triggers": [
+        "Coal supply disruption causing generation shortfall",
+        "DISCOM non-payment / receivables from state electricity boards building up",
+        "Tariff order adverse to NTPC by CERC",
+        "Renewable project delays affecting capacity addition timeline",
+        "Merchant power price crash hurting uncontracted capacity",
+        "Environmental compliance issues at thermal plants"
+      ],
+      "key_metric": "Generation volumes (units sold), PAF%, renewable capacity addition, and receivables from DISCOMs. NTPC is a volume + regulatory tariff business.",
+      "ignore": "Oil & gas price news. Unrelated PSU energy companies. Generic electricity demand data not linked to NTPC performance."
+    }
+  }
+}

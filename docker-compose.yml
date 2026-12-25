@@ -1,0 +1,28 @@
+# docker compose up -d --build      start (and rebuild after a git pull)
+# docker compose logs -f             follow the logs
+# docker compose cp stocksage:/data/backups ./backups    copy DB backups out
+#
+# Data (SQLite DB, daily backups, uploads, logs) lives in the named volume
+# "stocksage-data", which survives rebuilds. A named volume (not ./data) is
+# used so the container's non-root user owns it without any chown step.
+
+services:
+  stocksage:
+    build: .
+    container_name: stocksage
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8000"
+      DATA_DIR: /data
+    volumes:
+      - stocksage-data:/data
+    ports:
+      # Bound to localhost only: reach it through Tailscale, a Cloudflare
+      # tunnel or Caddy (see deploy/DEPLOY.md). Change to "8000:8000" only
+      # if you set DASHBOARD_PASSWORD and really want it public.
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  stocksage-data:
