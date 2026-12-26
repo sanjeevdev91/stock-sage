@@ -3,8 +3,9 @@
 Needs RENDER_API_KEY and RENDER_SERVICE_ID in the environment; HEALTH_URL is optional.
 Rebuilds without cache, so the newest versions allowed by requirements.txt are installed
 (yfinance in particular needs updating whenever Yahoo changes its site).
-Prints only deploy statuses. Exits 1 if the build or start-up fails: Render then keeps the
-previous version running, and GitHub emails the repository owner about the failed run.
+Prints only deploy statuses. A failed build or start-up is tried once more; if it fails
+again it exits 1: Render keeps the previous version running, and GitHub emails the
+repository owner about the failed run.
 Standard library only.
 """
 import json
@@ -30,6 +31,16 @@ def call(method: str, path: str, body: dict | None = None):
 
 
 def main() -> int:
+    for attempt in (1, 2):  # Render's free tier now and then fails a start-up for no reason of ours: try once more
+        result = deploy()
+        if result != "retry":
+            return result
+        print("trying once more" if attempt == 1 else "failed twice: Render keeps the previous version running. "
+              "See Render dashboard > Logs.", flush=True)
+    return 1
+
+
+def deploy():
     dep = call("POST", f"/services/{SERVICE}/deploys", {"clearCache": "clear"})
     dep_id = dep["id"]
     print("deploy started:", dep_id, "commit", (dep.get("commit") or {}).get("id", "")[:7], flush=True)
@@ -50,11 +61,10 @@ def main() -> int:
             print("a newer deploy replaced this one")
             return 0
         if status in DONE_BAD:
-            print("deploy failed: Render keeps the previous version running. See Render dashboard → Logs.")
-            return 1
+            return "retry"
     else:
         print("deploy did not finish in 25 minutes")
-        return 1
+        return "retry"
     if HEALTH:
         for _ in range(6):
             try:

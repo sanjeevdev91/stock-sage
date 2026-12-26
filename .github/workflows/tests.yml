@@ -48,7 +48,7 @@ jobs:
       github.repository == 'sanjeevdev91/stock-sage' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55   # room for one retry
     concurrency:
       group: render-deploy
       cancel-in-progress: false
