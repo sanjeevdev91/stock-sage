@@ -12,7 +12,7 @@ services:
     plan: free
     region: singapore          # closest Render region to India
     healthCheckPath: /api/health
-    autoDeploy: true           # every git push redeploys
+    autoDeploy: false          # the tests workflow deploys after the tests pass (and weekly)
     envVars:
       # Render asks for the values marked sync: false when you create the Blueprint.
       - key: DATABASE_URL      # Neon connection string (required here)

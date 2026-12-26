@@ -1,10 +1,21 @@
 name: tests
 
-# Runs the test suite and a lint check on every push and pull request.
-# Tests are offline: no API keys, no Telegram, no market data calls.
+# 1. test:      the test suite and a lint check, on every push and pull request.
+#               Tests are offline: no API keys, no Telegram, no market data calls.
+# 2. deploy:    after the tests pass on main, deploy to Render and wait until it is live.
+#               Also weekly (Sunday 08:00 IST, market closed), so new library versions,
+#               such as yfinance fixes, arrive without anyone pushing. A failing test or
+#               build stops the deploy: the running version stays, and GitHub emails you.
+#               Needs the repository secret RENDER_API_KEY.
+# 3. keepalive: GitHub pauses scheduled workflows (the hourly NSE feed) in a repository
+#               with no commits for 60 days. If the last commit is 50 days old, this adds
+#               an empty commit so the schedules keep running.
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "30 2 * * 0"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,15 +29,61 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"   # the same as the Dockerfile
           cache: pip
           cache-dependency-path: requirements.txt
 
       - name: Install
-        run: pip install -r requirements.txt pyflakes
+        run: pip install --upgrade -r requirements.txt pyflakes
 
       - name: Lint
         run: python -m pyflakes stocksage tests
 
       - name: Test
         run: python -m pytest -q tests
+
+  deploy:
+    needs: test
+    if: >-
+      github.repository == 'sanjeevdev91/stock-sage' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: render-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to Render
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: srv-dcn408ei0phs73el3q7g
+          HEALTH_URL: https://stock-sage-g30q.onrender.com/api/health
+        run: |
+          if [ -z "$RENDER_API_KEY" ]; then
+            echo "::warning::The repository secret RENDER_API_KEY is not set, so nothing was deployed."
+            exit 0
+          fi
+          python deploy/render_deploy.py
+
+  keepalive:
+    if: github.repository == 'sanjeevdev91/stock-sage' && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add an empty commit if the repository has been quiet for 50 days
+        run: |
+          last=$(git log -1 --format=%ct)
+          days=$(( ($(date +%s) - last) / 86400 ))
+          echo "last commit $days days ago"
+          if [ "$days" -ge 50 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Keep scheduled jobs running (GitHub pauses them after 60 days without commits)"
+            git push
+          fi
